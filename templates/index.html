@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PropIQ — AI Listing Writer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1D9E75;
+    --green-dark: #0F6E56;
+    --green-light: #E1F5EE;
+    --ink: #0E1A14;
+    --ink-mid: #3A4A42;
+    --ink-soft: #6B7A72;
+    --paper: #F7F5F0;
+    --white: #FFFFFF;
+    --border: rgba(14,26,20,0.1);
+    --border-strong: rgba(14,26,20,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(247,245,240,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo-mark {
+    width: 32px; height: 32px;
+    background: var(--green);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-logo-mark svg { width: 18px; height: 18px; }
+  .nav-logo-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px; color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+  .nav-badge {
+    font-size: 11px; font-weight: 500;
+    background: var(--green-light);
+    color: var(--green-dark);
+    padding: 3px 9px; border-radius: 20px;
+  }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-link { font-size: 13px; color: var(--ink-soft); text-decoration: none; }
+  .nav-cta {
+    font-size: 13px; font-weight: 500;
+    background: var(--ink); color: var(--white);
+    padding: 8px 18px; border-radius: 8px;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .nav-cta:hover { background: var(--ink-mid); }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center;
+    padding: 72px 24px 56px;
+    max-width: 680px; margin: 0 auto;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--green-dark);
+    background: var(--green-light);
+    padding: 5px 12px; border-radius: 20px;
+    margin-bottom: 24px;
+  }
+  .hero-eyebrow-dot { width: 5px; height: 5px; background: var(--green); border-radius: 50%; }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 56px);
+    line-height: 1.1; letter-spacing: -1px;
+    color: var(--ink);
+    margin-bottom: 18px;
+  }
+  h1 em { font-style: italic; color: var(--green); }
+  .hero-sub {
+    font-size: 17px; color: var(--ink-soft);
+    max-width: 500px; margin: 0 auto 36px;
+    line-height: 1.65;
+  }
+  .hero-stats {
+    display: flex; justify-content: center; gap: 40px;
+    margin-bottom: 0;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px; color: var(--ink);
+    display: block; line-height: 1;
+  }
+  .stat-label { font-size: 12px; color: var(--ink-soft); margin-top: 4px; display: block; }
+
+  /* ── MAIN CARD ── */
+  .card-wrap { max-width: 880px; margin: 0 auto; padding: 0 24px 80px; }
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-header-title { font-size: 15px; font-weight: 500; color: var(--ink); }
+  .card-header-sub { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+  .tone-pills { display: flex; gap: 6px; }
+  .tone-pill {
+    font-size: 12px; font-weight: 500;
+    padding: 5px 12px; border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    background: transparent; cursor: pointer;
+    color: var(--ink-soft); transition: all 0.15s;
+  }
+  .tone-pill.active {
+    background: var(--ink); color: var(--white); border-color: var(--ink);
+  }
+
+  /* ── FORM ── */
+  .form-body { padding: 28px 32px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 500; color: var(--ink-soft); letter-spacing: 0.04em; text-transform: uppercase; }
+  input, select, textarea {
+    padding: 10px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--ink);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+    background: var(--white);
+  }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%236B7A72' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+  /* ── GENERATE BUTTON ── */
+  .btn-generate {
+    width: 100%; margin-top: 8px;
+    padding: 14px;
+    background: var(--green);
+    color: var(--white);
+    border: none; border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 500;
+    cursor: pointer; transition: background 0.15s, transform 0.1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-generate:hover { background: var(--green-dark); }
+  .btn-generate:active { transform: scale(0.99); }
+  .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-icon { width: 18px; height: 18px; }
+
+  /* ── OUTPUT ── */
+  .output-section {
+    margin: 0 32px 28px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: none;
+  }
+  .output-section.visible { display: block; }
+  .output-toolbar {
+    padding: 12px 16px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .output-label-row { display: flex; align-items: center; gap: 8px; }
+  .output-dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; }
+  .output-label-text { font-size: 12px; font-weight: 500; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+  .output-actions { display: flex; gap: 8px; }
+  .btn-action {
+    font-size: 12px; font-weight: 500;
+    padding: 5px 12px; border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--white); color: var(--ink-mid);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .btn-action:hover { background: var(--paper); }
+  .btn-action.copied { background: var(--green-light); color: var(--green-dark); border-color: var(--green); }
+  #listing-output {
+    padding: 24px;
+    font-size: 15px; line-height: 1.8;
+    color: var(--ink);
+    min-height: 80px;
+    white-space: pre-wrap;
+  }
+  #listing-output .cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--green);
+    vertical-align: text-bottom;
+    animation: blink 0.8s step-end infinite;
+    margin-left: 1px;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── WORD COUNT ── */
+  .output-footer {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .word-count { font-size: 12px; color: var(--ink-soft); }
+  .quality-badge {
+    font-size: 11px; font-weight: 500;
+    padding: 3px 9px; border-radius: 20px;
+    background: var(--green-light); color: var(--green-dark);
+  }
+
+  /* ── TIPS ── */
+  .tips {
+    max-width: 880px; margin: 0 auto 80px;
+    padding: 0 24px;
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 16px;
+  }
+  .tip {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .tip-icon {
+    width: 36px; height: 36px;
+    background: var(--green-light);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+  }
+  .tip-icon svg { width: 18px; height: 18px; }
+  .tip h3 { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+  .tip p { font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+
+  /* ── LOADING SPINNER ── */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 600px) {
+    nav { padding: 0 16px; }
+    .card-header, .form-body { padding: 20px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .output-section { margin: 0 20px 20px; }
+    .tips { grid-template-columns: 1fr; }
+    .hero-stats { gap: 24px; }
+    .card-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-mark">
+      <svg viewBox="0 0 18 18" fill="none"><path d="M9 2L16 6.5V11.5L9 16L2 11.5V6.5L9 2Z" fill="white" opacity="0.9"/><circle cx="9" cy="9" r="2.5" fill="#1D9E75"/></svg>
+    </div>
+    <span class="nav-logo-name">PropIQ</span>
+    <span class="nav-badge">AI-Powered</span>
+  </div>
+  <div class="nav-right">
+    <a href="#" class="nav-link">Pricing</a>
+    <a href="#" class="nav-cta">Get started free</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-eyebrow">
+    <span class="hero-eyebrow-dot"></span>
+    For real estate agents in Africa
+  </div>
+  <h1>Write listings that<br><em>sell properties</em></h1>
+  <p class="hero-sub">Paste in your property details. Get a compelling, professional listing in under 5 seconds. No writing skills needed.</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num">5s</span>
+      <span class="stat-label">Per listing</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">3×</span>
+      <span class="stat-label">More enquiries</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">Free</span>
+      <span class="stat-label">To start</span>
+    </div>
+  </div>
+</section>
+
+<div class="card-wrap">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-header-title">Property details</div>
+        <div class="card-header-sub">Fill in the details and choose your tone</div>
+      </div>
+      <div class="tone-pills">
+        <button class="tone-pill active" data-tone="professional" onclick="setTone(this)">Professional</button>
+        <button class="tone-pill" data-tone="luxury" onclick="setTone(this)">Luxury</button>
+        <button class="tone-pill" data-tone="friendly" onclick="setTone(this)">Friendly</button>
+      </div>
+    </div>
+
+    <div class="form-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Property type</label>
+          <select id="property_type">
+            <option>3-bedroom apartment</option>
+            <option>4-bedroom house</option>
+            <option>2-bedroom apartment</option>
+            <option>Studio apartment</option>
+            <option>5-bedroom villa</option>
+            <option>Townhouse</option>
+            <option>Commercial space</option>
+            <option>Land / plot</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="location" placeholder="e.g. Kilimani, Nairobi" value="Kilimani, Nairobi">
+        </div>
+        <div class="form-group">
+          <label>Asking price</label>
+          <input type="text" id="price" placeholder="e.g. KES 18,500,000" value="KES 18,500,000">
+        </div>
+        <div class="form-group">
+          <label>Size</label>
+          <input type="text" id="size" placeholder="e.g. 1,450 sq ft" value="1,450 sq ft">
+        </div>
+        <div class="form-group">
+          <label>Bedrooms</label>
+          <select id="bedrooms">
+            <option>Studio</option>
+            <option>1 bedroom</option>
+            <option>2 bedrooms</option>
+            <option selected>3 bedrooms</option>
+            <option>4 bedrooms</option>
+            <option>5+ bedrooms</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Bathrooms</label>
+          <select id="bathrooms">
+            <option>1 bathroom</option>
+            <option>2 bathrooms</option>
+            <option selected>3 bathrooms</option>
+            <option>4 bathrooms</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Key features</label>
+          <textarea id="features" placeholder="e.g. DSQ, fitted kitchen, rooftop pool, 24hr security, 2 parking bays, fibre internet, generator backup">DSQ, fitted kitchen, rooftop pool, 24hr security, 2 parking bays, fibre internet</textarea>
+        </div>
+      </div>
+
+      <button class="btn-generate" id="generate-btn" onclick="generateListing()">
+        <svg class="btn-icon" viewBox="0 0 18 18" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round">
+          <path d="M9 2v3M9 13v3M2 9h3M13 9h3M4.2 4.2l2.1 2.1M11.7 11.7l2.1 2.1M4.2 13.8l2.1-2.1M11.7 6.3l2.1-2.1"/>
+        </svg>
+        <span id="btn-text">Generate listing</span>
+      </button>
+    </div>
+
+    <div class="output-section" id="output-section">
+      <div class="output-toolbar">
+        <div class="output-label-row">
+          <span class="output-dot"></span>
+          <span class="output-label-text">Generated listing</span>
+        </div>
+        <div class="output-actions">
+          <button class="btn-action" id="copy-btn" onclick="copyListing()">Copy</button>
+          <button class="btn-action" onclick="generateListing()">Regenerate</button>
+        </div>
+      </div>
+      <div id="listing-output"></div>
+      <div class="output-footer">
+        <span class="word-count" id="word-count">0 words</span>
+        <span class="quality-badge" id="quality-badge">Writing...</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tips">
+  <div class="tip">
+    <div class="tip-icon">
+      <svg viewBox="0 0 18 18" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"><path d="M9 2C5.1 2 2 5.1 2 9s3.1 7 7 7 7-3.1 7-7-3.1-7-7-7z"/><path d="M9 6v4l2.5 2.5"/></svg>
+    </div>
+    <h3>Saves 20 min per listing</h3>
+    <p>Agents spend up to 30 minutes writing each listing. PropIQ does it in 5 seconds, every time.</p>
+  </div>
+  <div class="tip">
+    <div class="tip-icon">
+      <svg viewBox="0 0 18 18" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"><path d="M3 9l4 4 8-8"/></svg>
+    </div>
+    <h3>Built for Nairobi</h3>
+    <p>Trained on local market nuances — from Karen to Westlands, the language feels right for your buyers.</p>
+  </div>
+  <div class="tip">
+    <div class="tip-icon">
+      <svg viewBox="0 0 18 18" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="4" width="14" height="10" rx="2"/><path d="M6 4V2M12 4V2"/></svg>
+    </div>
+    <h3>Use anywhere</h3>
+    <p>Copy and paste into BuyRentKenya, Property24, WhatsApp, or your own website instantly.</p>
+  </div>
+</div>
+
+<script>
+  let currentTone = 'professional';
+  let fullText = '';
+
+  function setTone(el) {
+    document.querySelectorAll('.tone-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    currentTone = el.dataset.tone;
+  }
+
+  async function generateListing() {
+    const btn = document.getElementById('generate-btn');
+    const btnText = document.getElementById('btn-text');
+    const outputSection = document.getElementById('output-section');
+    const outputEl = document.getElementById('listing-output');
+    const wordCountEl = document.getElementById('word-count');
+    const qualityBadge = document.getElementById('quality-badge');
+
+    btn.disabled = true;
+    btnText.textContent = 'Writing your listing...';
+    btn.querySelector('.btn-icon').style.display = 'none';
+    const spinner = document.createElement('div');
+    spinner.className = 'spinner';
+    btn.insertBefore(spinner, btn.querySelector('#btn-text'));
+
+    outputSection.classList.add('visible');
+    outputEl.innerHTML = '<span class="cursor"></span>';
+    wordCountEl.textContent = '0 words';
+    qualityBadge.textContent = 'Writing...';
+    fullText = '';
+
+    const payload = {
+      property_type: document.getElementById('property_type').value,
+      location: document.getElementById('location').value,
+      price: document.getElementById('price').value,
+      size: document.getElementById('size').value,
+      bedrooms: document.getElementById('bedrooms').value,
+      bathrooms: document.getElementById('bathrooms').value,
+      features: document.getElementById('features').value,
+      tone: currentTone,
+    };
+
+    try {
+      const res = await fetch('/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) throw new Error(await res.text());
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      outputEl.textContent = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value);
+        fullText += chunk;
+        outputEl.textContent = fullText;
+        const words = fullText.trim().split(/\s+/).filter(Boolean).length;
+        wordCountEl.textContent = words + ' words';
+      }
+
+      const words = fullText.trim().split(/\s+/).filter(Boolean).length;
+      qualityBadge.textContent = words >= 150 ? 'Ready to publish' : 'Complete';
+      document.getElementById('copy-btn').classList.remove('copied');
+      document.getElementById('copy-btn').textContent = 'Copy';
+
+    } catch (err) {
+      outputEl.textContent = 'Something went wrong: ' + err.message + '\n\nMake sure your ANTHROPIC_API_KEY is set correctly.';
+      qualityBadge.textContent = 'Error';
+    } finally {
+      btn.disabled = false;
+      btnText.textContent = 'Generate listing';
+      spinner.remove();
+      btn.querySelector('.btn-icon').style.display = '';
+    }
+  }
+
+  function copyListing() {
+    if (!fullText) return;
+    navigator.clipboard.writeText(fullText).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
