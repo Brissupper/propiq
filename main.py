@@ -8,7 +8,7 @@ import json
 
 app = FastAPI(title="PropIQ – AI Listing Writer")
 
-OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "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")
+OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
 
 class ListingRequest(BaseModel):
     property_type: str
